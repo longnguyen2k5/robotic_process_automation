@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Iframe Level 1 - Payment Gateway Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-frame: #0b1120;
+      --bg-card: #151f32;
+      --bg-subcard: #1e293b;
+      --border-color: #334155;
+      --accent-blue: #3b82f6;
+      --accent-hover: #2563eb;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-sub: #cbd5e1;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    body {
+      background: var(--bg-frame);
+      color: var(--text-main);
+      padding: 20px;
+      min-height: 100vh;
+      border: 2px solid #3b82f6;
+      border-radius: 12px;
+    }
+
+    .frame-nav-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .frame-title-group h2 {
+      font-size: 16px;
+      font-weight: 800;
+      color: #60a5fa;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .frame-subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .badge-level-1 {
+      background: rgba(59, 130, 246, 0.15);
+      color: #60a5fa;
+      border: 1px solid rgba(59, 130, 246, 0.4);
+      padding: 4px 10px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .section-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #e2e8f0;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .field-row {
+      margin-bottom: 14px;
+    }
+
+    .field-row.two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-sub);
+      margin-bottom: 6px;
+    }
+
+    .field-input, .field-select {
+      width: 100%;
+      background: var(--bg-subcard);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      outline: none;
+      transition: all 0.2s;
+    }
+
+    .field-input:focus, .field-select:focus {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25);
+    }
+
+    /* Method Selector Pills */
+    .method-pill-group {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .method-pill {
+      flex: 1;
+      min-width: 110px;
+      background: var(--bg-subcard);
+      border: 1px solid var(--border-color);
+      padding: 10px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.2s;
+      user-select: none;
+    }
+
+    .method-pill:hover {
+      border-color: #60a5fa;
+      background: #243248;
+    }
+
+    .method-pill.active {
+      background: rgba(59, 130, 246, 0.15);
+      border-color: var(--accent-blue);
+    }
+
+    .radio-circle {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 2px solid var(--text-muted);
+      transition: all 0.2s;
+    }
+
+    .method-pill.active .radio-circle {
+      border-color: var(--accent-blue);
+      background: var(--accent-blue);
+      box-shadow: inset 0 0 0 2px var(--bg-subcard);
+    }
+
+    /* Checkbox row */
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      margin-top: 10px;
+      user-select: none;
+    }
+
+    .checkbox-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent-blue);
+      cursor: pointer;
+    }
+
+    .checkbox-label {
+      font-size: 13px;
+      color: var(--text-sub);
+    }
+
+    /* Dynamic element testing */
+    .dynamic-box {
+      border: 1px dashed rgba(245, 158, 11, 0.4);
+      background: rgba(245, 158, 11, 0.05);
+      padding: 12px;
+      border-radius: 8px;
+      margin-top: 14px;
+    }
+
+    .btn-toggle-voucher {
+      background: transparent;
+      border: 1px solid var(--warning);
+      color: #fcd34d;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-toggle-voucher:hover {
+      background: rgba(245, 158, 11, 0.15);
+    }
+
+    #voucher-field-container {
+      display: none;
+      margin-top: 10px;
+      animation: fadeIn 0.3s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Nested Iframe Box */
+    .nested-iframe-wrapper {
+      margin-top: 18px;
+      background: #090e1a;
+      border: 1px solid rgba(236, 72, 153, 0.4);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .nested-iframe-header {
+      font-size: 13px;
+      font-weight: 700;
+      color: #f472b6;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    iframe.nested-child-frame {
+      width: 100%;
+      height: 290px;
+      border: none;
+      border-radius: 8px;
+      background: #0f172a;
+    }
+
+    /* Action Buttons */
+    .actions-cluster {
+      display: flex;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .btn-pay-now {
+      flex: 2;
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 13px 20px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-pay-now:hover {
+      background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+      box-shadow: 0 4px 15px rgba(37, 99, 235, 0.35);
+      transform: translateY(-1px);
+    }
+
+    .btn-cancel {
+      flex: 1;
+      background: var(--bg-subcard);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 13px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-cancel:hover {
+      color: #fff;
+      border-color: #64748b;
+    }
+
+    /* Toast Notification inside Frame */
+    #frame-toast {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      background: var(--success);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      display: none;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+      z-index: 999;
+    }
+
+    .meta-footer {
+      margin-top: 20px;
+      font-size: 11px;
+      color: #64748b;
+      font-family: 'JetBrains Mono', monospace;
+      display: flex;
+      justify-content: space-between;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Banner -->
+  <div class="frame-nav-banner">
+    <div class="frame-title-group">
+      <h2><span>💳</span> Cổng thanh toán thẻ tín dụng & Ví điện tử</h2>
+      <div class="frame-subtitle">Khung Iframe Cấp 1 (Chứa form nhập thẻ & Iframe con xác thực OTP)</div>
+    </div>
+    <span class="badge-level-1">IFRAME LEVEL 1 (Con / Child)</span>
+  </div>
+
+  <!-- Method Selection -->
+  <div class="section-box">
+    <div class="section-title"><span>🔘</span> 1. Chọn phương thức thanh toán</div>
+    <div class="method-pill-group">
+      <div class="method-pill active" data-method="visa" onclick="selectPaymentMethod(this, 'Visa / MasterCard')">
+        <span style="font-size: 13px; font-weight: 600;">Thẻ Visa / MasterCard</span>
+        <div class="radio-circle"></div>
+      </div>
+      <div class="method-pill" data-method="viettel-money" onclick="selectPaymentMethod(this, 'Ví Viettel Money')">
+        <span style="font-size: 13px; font-weight: 600;">Ví Viettel Money</span>
+        <div class="radio-circle"></div>
+      </div>
+      <div class="method-pill" data-method="napas" onclick="selectPaymentMethod(this, 'Thẻ ATM Nội địa (Napas)')">
+        <span style="font-size: 13px; font-weight: 600;">Napas ATM</span>
+        <div class="radio-circle"></div>
+      </div>
+    </div>
+
+    <!-- Select Bank -->
+    <div class="field-row">
+      <label for="bank_issuer_select" class="field-label">Ngân hàng phát hành:</label>
+      <select id="bank_issuer_select" name="bank_issuer" data-testid="select-bank-issuer" class="field-select" onchange="handleBankChange(this)">
+        <option value="MB" selected>MB Bank (Ngân hàng Quân đội)</option>
+        <option value="VCB">Vietcombank</option>
+        <option value="TCB">Techcombank</option>
+        <option value="VPB">VPBank</option>
+        <option value="BIDV">BIDV</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Card Details Form -->
+  <div class="section-box">
+    <div class="section-title"><span>📝</span> 2. Thông tin thẻ thanh toán</div>
+
+    <!-- Cardholder Name -->
+    <div class="field-row">
+      <label for="cardholder_name" class="field-label">Tên chủ thẻ (Không dấu):</label>
+      <input 
+        type="text" 
+        id="cardholder_name" 
+        name="cardholder_name" 
+        data-testid="input-cardholder-name" 
+        class="field-input" 
+        placeholder="NGUYEN VAN A" 
+        value="NGUYEN VAN AN"
+        oninput="handleInputChange(this)"
+      />
+    </div>
+
+    <!-- Card Number -->
+    <div class="field-row">
+      <label for="card_number" class="field-label">Số thẻ tín dụng / ghi nợ:</label>
+      <input 
+        type="text" 
+        id="card_number" 
+        name="card_number" 
+        data-testid="input-card-number" 
+        class="field-input" 
+        placeholder="4111 2222 3333 4444" 
+        maxlength="19"
+        value="4111 8888 9999 1234"
+        oninput="handleInputChange(this)"
+      />
+    </div>
+
+    <!-- Expiry & CVV -->
+    <div class="field-row two-col">
+      <div>
+        <label for="card_expiry" class="field-label">Ngày hết hạn (MM/YY):</label>
+        <input 
+          type="text" 
+          id="card_expiry" 
+          name="card_expiry" 
+          data-testid="input-card-expiry" 
+          class="field-input" 
+          placeholder="12/28" 
+          maxlength="5"
+          value="12/28"
+          oninput="handleInputChange(this)"
+        />
+      </div>
+      <div>
+        <label for="card_cvv" class="field-label">Mã bảo mật CVV / CVC:</label>
+        <input 
+          type="password" 
+          id="card_cvv" 
+          name="card_cvv" 
+          data-testid="input-card-cvv" 
+          class="field-input" 
+          placeholder="•••" 
+          maxlength="4"
+          value="888"
+          oninput="handleInputChange(this)"
+        />
+      </div>
+    </div>
+
+    <!-- Checkbox Save Card -->
+    <label class="checkbox-row" for="save_card_checkbox">
+      <input 
+        type="checkbox" 
+        id="save_card_checkbox" 
+        name="save_card" 
+        data-testid="chk-save-card" 
+        checked 
+        onchange="handleCheckboxChange(this)"
+      />
+      <span class="checkbox-label">Lưu thông tin thẻ an toàn cho các lần thanh toán tiếp theo</span>
+    </label>
+
+    <!-- Dynamic Element Testbed: Delayed Voucher Code -->
+    <div class="dynamic-box">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <span style="font-size: 12px; color: #fbbf24;">⚡ Test Dynamic Element (Hiển thị trễ sau 600ms):</span>
+        <button type="button" class="btn-toggle-voucher" id="btn-toggle-voucher" onclick="toggleVoucherInput()">
+          + Nhập mã voucher
+        </button>
+      </div>
+
+      <div id="voucher-field-container">
+        <div style="display: flex; gap: 8px; margin-top: 8px;">
+          <input 
+            type="text" 
+            id="voucher_code_input" 
+            name="voucher_code" 
+            data-testid="input-dynamic-voucher" 
+            class="field-input" 
+            placeholder="Nhập mã: GIAM50K" 
+            style="padding: 8px 12px; font-size: 12px;"
+          />
+          <button 
+            type="button" 
+            id="btn-apply-voucher" 
+            name="apply_voucher_btn" 
+            class="field-input" 
+            style="width: auto; background: #f59e0b; color: #000; font-weight: 700; border: none; cursor: pointer;"
+            onclick="applyVoucher()"
+          >
+            Áp dụng
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NESTED IFRAME LEVEL 2: OTP VERIFICATION -->
+  <div class="nested-iframe-wrapper">
+    <div class="nested-iframe-header">
+      <span>🔒 Bước 3: Xác thực 3D Secure (Iframe cấp 2 lồng nhau)</span>
+      <span style="font-size: 11px; font-family: 'JetBrains Mono', monospace; color: #f472b6;">iframe#otp-nested-iframe</span>
+    </div>
+
+    <!-- Iframe con cấp 2 -->
+    <iframe 
+      id="otp-nested-iframe" 
+      name="otp_verification_frame" 
+      title="Khung xác thực OTP Level 2"
+      data-testid="nested-otp-frame" 
+      class="nested-child-frame"
+      src="iframe_nested.html"
+    ></iframe>
+  </div>
+
+  <!-- Action Buttons -->
+  <div class="actions-cluster">
+    <button 
+      type="button" 
+      id="btn-submit-payment" 
+      name="submit_payment_action" 
+      data-testid="btn-pay-now" 
+      class="btn-pay-now" 
+      onclick="handlePayNow()"
+    >
+      <span>🚀</span> Xác nhận thanh toán ngay
+    </button>
+
+    <button 
+      type="button" 
+      id="btn-cancel-payment" 
+      name="cancel_payment_action" 
+      data-testid="btn-cancel-payment" 
+      class="btn-cancel" 
+      onclick="handleCancel()"
+    >
+      Hủy bỏ
+    </button>
+  </div>
+
+  <!-- Toast -->
+  <div id="frame-toast">✅ Thao tác trong Iframe thành công!</div>
+
+  <div class="meta-footer">
+    <span>Selector: iframe[name='payment_gateway_frame']</span>
+    <span>DOM Depth: Iframe Level 1</span>
+  </div>
+
+  <script>
+    // Hàm gửi tin nhắn thông báo lên Window Parent
+    function notifyParent(eventType, details) {
+      const message = {
+        source: 'payment_iframe',
+        level: 1,
+        frameId: 'payment-iframe',
+        frameName: 'payment_gateway_frame',
+        eventType: eventType,
+        timestamp: new Date().toLocaleTimeString(),
+        details: details
+      };
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage(message, '*');
+      }
+    }
+
+    function showToast(text) {
+      const toast = document.getElementById('frame-toast');
+      toast.innerText = text;
+      toast.style.display = 'block';
+      setTimeout(() => { toast.style.display = 'none'; }, 2500);
+    }
+
+    // Xử lý chọn phương thức
+    function selectPaymentMethod(element, methodName) {
+      document.querySelectorAll('.method-pill').forEach(el => el.classList.remove('active'));
+      element.classList.add('active');
+      showToast(`Đã chọn phương thức: ${methodName}`);
+      notifyParent('click_pill', {
+        element: 'method-pill',
+        method: methodName,
+        dataMethod: element.getAttribute('data-method')
+      });
+    }
+
+    // Xử lý ngân hàng
+    function handleBankChange(selectEl) {
+      const selectedBank = selectEl.options[selectEl.selectedIndex].text;
+      showToast(`Ngân hàng: ${selectedBank}`);
+      notifyParent('select_bank', {
+        elementId: 'bank_issuer_select',
+        value: selectEl.value,
+        text: selectedBank
+      });
+    }
+
+    // Xử lý input text
+    function handleInputChange(inputEl) {
+      notifyParent('fill_input', {
+        id: inputEl.id,
+        name: inputEl.name,
+        testId: inputEl.getAttribute('data-testid'),
+        valueLength: inputEl.value.length
+      });
+    }
+
+    // Xử lý checkbox
+    function handleCheckboxChange(chkEl) {
+      showToast(`Lưu thẻ: ${chkEl.checked ? 'BẬT' : 'TẮT'}`);
+      notifyParent('toggle_checkbox', {
+        id: chkEl.id,
+        checked: chkEl.checked
+      });
+    }
+
+    // Dynamic voucher toggle có delay
+    function toggleVoucherInput() {
+      const container = document.getElementById('voucher-field-container');
+      const btn = document.getElementById('btn-toggle-voucher');
+      btn.innerText = "Đang tải...";
+      setTimeout(() => {
+        container.style.display = container.style.display === 'block' ? 'none' : 'block';
+        btn.innerText = container.style.display === 'block' ? '- Đóng voucher' : '+ Nhập mã voucher';
+        notifyParent('toggle_dynamic_element', {
+          target: 'voucher-field-container',
+          visible: container.style.display === 'block'
+        });
+      }, 500);
+    }
+
+    function applyVoucher() {
+      const code = document.getElementById('voucher_code_input').value.trim();
+      if (!code) {
+        showToast('⚠️ Vui lòng nhập mã voucher!');
+        return;
+      }
+      showToast(`Áp dụng mã ${code} thành công! -50.000đ`);
+      notifyParent('apply_voucher', { voucherCode: code });
+    }
+
+    // Xác nhận thanh toán
+    function handlePayNow() {
+      showToast('Đang xử lý thanh toán qua cổng...');
+      notifyParent('click_pay_now', {
+        cardholder: document.getElementById('cardholder_name').value,
+        cardNumberLast4: document.getElementById('card_number').value.slice(-4),
+        bank: document.getElementById('bank_issuer_select').value
+      });
+    }
+
+    function handleCancel() {
+      showToast('Đã hủy thao tác thanh toán.');
+      notifyParent('click_cancel', { status: 'CANCELLED' });
+    }
+
+    // Lắng nghe postMessage
+    window.addEventListener('message', (e) => {
+      if (!e.data) return;
+
+      // 1. Chuyển tiếp message từ nested iframe lên top parent
+      if (e.data.source === 'nested_otp_iframe') {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({
+            ...e.data,
+            forwardedBy: 'payment_iframe'
+          }, '*');
+        }
+      }
+
+      // 2. Nhận lệnh từ parent chuyển tiếp xuống nested iframe
+      if (e.data.action === 'FORWARD_TO_NESTED') {
+        const nestedFrame = document.getElementById('otp-nested-iframe');
+        if (nestedFrame && nestedFrame.contentWindow) {
+          nestedFrame.contentWindow.postMessage({
+            action: e.data.nestedAction,
+            value: e.data.value
+          }, '*');
+        }
+      }
+
+      // 3. Phản hồi Ping từ parent
+      if (e.data.action === 'PING') {
+        showToast('🔔 Đã nhận tín hiệu Ping từ Parent window!');
+        notifyParent('pong_response', { message: 'Iframe Level 1 is alive & responsive' });
+      }
+    });
+  </script>
+</body>
+</html>

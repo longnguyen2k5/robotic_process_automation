@@ -1,0 +1,47 @@
+services:
+  postgresql:
+    container_name: temporal-postgresql
+    image: postgres:14
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER=temporal
+      - POSTGRES_PASSWORD=temporal
+    ports:
+      - 5432:5432
+
+  temporal:
+    container_name: temporal
+    image: temporalio/auto-setup:latest
+    restart: unless-stopped
+    environment:
+      - DB=postgres12
+      - DB_PORT=5432
+      - POSTGRES_USER=temporal
+      - POSTGRES_PWD=temporal
+      - POSTGRES_SEEDS=postgresql
+    ports:
+      - 7233:7233
+    depends_on:
+      - postgresql
+
+  temporal-ui:
+    container_name: temporal-ui
+    image: temporalio/ui:latest
+    restart: unless-stopped
+    environment:
+      - TEMPORAL_ADDRESS=temporal:7233
+      - TEMPORAL_CORS_ORIGINS=http://localhost:3000
+    ports:
+      - 8080:8080
+    depends_on:
+      - temporal
+  app-postgresql:
+    container_name: rpa-app-postgresql
+    image: postgres:15-alpine
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER=admin
+      - POSTGRES_PASSWORD=secretpassword
+      - POSTGRES_DB=rpa_gitops_db
+    ports:
+      - 5433:5432

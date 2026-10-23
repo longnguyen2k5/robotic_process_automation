@@ -1,0 +1,156 @@
+# ==============================================================================
+# RPA Project .gitignore
+# ==============================================================================
+
+# ------------------------------------------------------------------------------
+# 1. Environment & Secrets
+# ------------------------------------------------------------------------------
+.env
+.env.*
+!.env.example
+*.env
+cookie.txt
+
+# ------------------------------------------------------------------------------
+# 2. Python & Bytecode
+# ------------------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual Environments
+venv/
+.venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+conda-env/
+
+# Testing & Coverage
+.pytest_cache/
+.benchmarks/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+htmlcov/
+
+# Type Checking & Linters
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.pyre/
+.pytype/
+.ruff_cache/
+
+# ------------------------------------------------------------------------------
+# 3. Node.js & Frontend
+# ------------------------------------------------------------------------------
+frontend/node_modules/
+node_modules/
+frontend/dist/
+frontend/dist-ssr/
+frontend/.eslintcache
+*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# ------------------------------------------------------------------------------
+# 4. RPA Execution Artifacts & Media (Crucial)
+# ------------------------------------------------------------------------------
+# Video recordings, traces, screenshots and temporary artifacts produced during runs
+audit/
+audit_logs/
+playwright-report/
+test-results/
+.playwright/
+*.webm
+*.mp4
+*.trace.zip
+
+# Temporary test/scratch files & scraped HTML dumps
+scratch/
+temp*.html
+plat.html
+extensions
+backend/benchmarks
+
+# ------------------------------------------------------------------------------
+# 5. Compiled Binaries & Drivers
+# ------------------------------------------------------------------------------
+*.dll
+*.exe
+openh264*.dll
+
+# ------------------------------------------------------------------------------
+# 6. Database & Local Storage
+# ------------------------------------------------------------------------------
+*.sqlite
+*.sqlite3
+*.db
+*.db-journal
+
+# ------------------------------------------------------------------------------
+# 7. IDE, Editor & OS Artifacts
+# ------------------------------------------------------------------------------
+# VSCode (cho phép commit file cấu hình chung nếu cần, nhưng ignore workspace state)
+.vscode
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+*.code-workspace
+
+# JetBrains / PyCharm
+.idea/
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Linux
+*~
+.directory
+
+# ------------------------------------------------------------------------------
+# 8. Logs
+# ------------------------------------------------------------------------------
+*.log
+logs/

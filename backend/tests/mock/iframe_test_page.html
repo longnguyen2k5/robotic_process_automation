@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Viettel RPA - Multi-Level Iframe Testbed & Plugin Sandbox</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-main: #070a12;
+      --bg-card: #0f172a;
+      --bg-subcard: #1e293b;
+      --border-color: #334155;
+      --border-focus: #38bdf8;
+      --accent-primary: #38bdf8;
+      --accent-hover: #0284c7;
+      --accent-parent: #10b981;
+      --accent-frame1: #3b82f6;
+      --accent-frame2: #ec4899;
+      --text-main: #f8fafc;
+      --text-sub: #cbd5e1;
+      --text-muted: #94a3b8;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      padding: 24px 20px 60px 20px;
+      min-height: 100vh;
+      background-image: 
+        radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.07) 0%, transparent 40%),
+        radial-gradient(circle at 85% 75%, rgba(236, 72, 153, 0.05) 0%, transparent 45%);
+    }
+
+    /* Top Navigation / App Header */
+    .app-header {
+      max-width: 1400px;
+      margin: 0 auto 24px auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border-color);
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+    }
+
+    .header-titles h1 {
+      font-size: 22px;
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: -0.3px;
+    }
+
+    .header-titles p {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .header-badges {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      padding: 6px 12px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge-parent {
+      background: rgba(16, 185, 129, 0.15);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .badge-chain {
+      background: rgba(56, 189, 248, 0.15);
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    /* Main Grid Layout */
+    .testbed-grid {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 480px 1fr;
+      gap: 24px;
+    }
+
+    @media (max-width: 1120px) {
+      .testbed-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Card Panels */
+    .panel-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 22px;
+      margin-bottom: 24px;
+      box-shadow: 0 10px 30px -10px rgba(0,0,0,0.5);
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(51, 65, 85, 0.6);
+    }
+
+    .panel-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .panel-subtitle {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Form Fields */
+    .field-group {
+      margin-bottom: 16px;
+    }
+
+    .field-group.row-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-sub);
+      margin-bottom: 6px;
+    }
+
+    .input-field, .select-field, .textarea-field {
+      width: 100%;
+      background: var(--bg-subcard);
+      border: 1px solid var(--border-color);
+      color: #fff;
+      padding: 11px 14px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      outline: none;
+      transition: all 0.2s;
+    }
+
+    .input-field:focus, .select-field:focus, .textarea-field:focus {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+    }
+
+    /* Method pills */
+    .shipping-pill-group {
+      display: flex;
+      gap: 10px;
+    }
+
+    .shipping-pill {
+      flex: 1;
+      background: var(--bg-subcard);
+      border: 1px solid var(--border-color);
+      padding: 10px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+      transition: all 0.2s;
+    }
+
+    .shipping-pill:hover {
+      border-color: var(--accent-parent);
+      background: #1e3a35;
+    }
+
+    .shipping-pill.active {
+      border-color: var(--accent-parent);
+      background: rgba(16, 185, 129, 0.15);
+    }
+
+    .radio-circle {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 2px solid var(--text-muted);
+    }
+
+    .shipping-pill.active .radio-circle {
+      background: var(--accent-parent);
+      border-color: var(--accent-parent);
+      box-shadow: inset 0 0 0 2px var(--bg-subcard);
+    }
+
+    /* Buttons */
+    .btn-action-primary {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: #fff;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-action-primary:hover {
+      opacity: 0.92;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: var(--bg-subcard);
+      border: 1px solid var(--border-color);
+      color: var(--text-sub);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-secondary:hover {
+      color: #fff;
+      border-color: #64748b;
+    }
+
+    /* Hierarchy visual tree */
+    .tree-box {
+      background: #090e17;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      padding: 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      line-height: 1.7;
+      color: #94a3b8;
+    }
+
+    .tree-level-parent {
+      color: #34d399;
+      font-weight: 700;
+    }
+
+    .tree-level-1 {
+      color: #60a5fa;
+      font-weight: 700;
+    }
+
+    .tree-level-2 {
+      color: #f472b6;
+      font-weight: 700;
+    }
+
+    /* Realtime Event Monitor Console */
+    .console-box {
+      background: #050811;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .console-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .console-counter {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .console-stream {
+      height: 220px;
+      overflow-y: auto;
+      background: #020409;
+      border: 1px solid #161f30;
+      border-radius: 6px;
+      padding: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      line-height: 1.6;
+    }
+
+    .log-item {
+      margin-bottom: 6px;
+      padding-bottom: 4px;
+      border-bottom: 1px dashed rgba(51, 65, 85, 0.4);
+      display: flex;
+      gap: 6px;
+      word-break: break-all;
+    }
+
+    .log-time {
+      color: #64748b;
+      flex-shrink: 0;
+    }
+
+    .log-src-parent {
+      color: #34d399;
+      font-weight: 700;
+    }
+
+    .log-src-frame1 {
+      color: #60a5fa;
+      font-weight: 700;
+    }
+
+    .log-src-frame2 {
+      color: #f472b6;
+      font-weight: 700;
+    }
+
+    /* Right Column: Iframe Container */
+    .iframe-wrapper-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 10px 30px -10px rgba(0,0,0,0.5);
+    }
+
+    .iframe-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .iframe-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 10px #10b981;
+    }
+
+    .iframe-controls {
+      display: flex;
+      gap: 8px;
+    }
+
+    /* Primary Embedded Iframe */
+    #payment-iframe {
+      width: 100%;
+      height: 840px;
+      border: 2px solid #3b82f6;
+      border-radius: 12px;
+      background: #0b1120;
+      transition: height 0.3s ease;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.6);
+    }
+
+    /* Toast Notification */
+    #parent-toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--success);
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      display: none;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      z-index: 10000;
+      animation: slideIn 0.25s ease-out;
+    }
+
+    @keyframes slideIn {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- App Header -->
+  <div class="app-header">
+    <div class="header-brand">
+      <div class="brand-icon">🌐</div>
+      <div class="header-titles">
+        <h1>Viettel RPA - Multi-Level Iframe Testbed</h1>
+        <p>Môi trường giả lập cấu trúc Iframe đa tầng để kiểm thử Chrome Extension & Playwright Executor</p>
+      </div>
+    </div>
+
+    <div class="header-badges">
+      <span class="badge badge-parent">🟢 Top Window (Parent)</span>
+      <span class="badge" style="background: rgba(59,130,246,0.15); color: #60a5fa; border: 1px solid rgba(59,130,246,0.4);">🔵 Iframe Cấp 1 (Thanh toán)</span>
+      <span class="badge" style="background: rgba(236,72,153,0.15); color: #f472b6; border: 1px solid rgba(236,72,153,0.4);">🟣 Iframe Cấp 2 (OTP Nested)</span>
+      <span class="badge badge-chain">⛓️ iframe_chain: [L1] ➔ [L2]</span>
+    </div>
+  </div>
+
+  <!-- Main Grid -->
+  <div class="testbed-grid">
+
+    <!-- LEFT COLUMN: Parent Controls & Monitor -->
+    <div class="left-col">
+
+      <!-- CARD 1: PARENT FORM ELEMENTS -->
+      <div class="panel-card">
+        <div class="panel-header">
+          <div class="panel-title">
+            <span>📦</span> Thông tin đơn hàng (Top Window / Parent)
+          </div>
+          <span class="panel-subtitle">role: form | top_level</span>
+        </div>
+
+        <div class="field-group row-split">
+          <div>
+            <label for="order_code" class="field-label">Mã đơn hàng:</label>
+            <input 
+              type="text" 
+              id="order_code" 
+              name="order_code" 
+              data-testid="parent-order-code" 
+              class="input-field" 
+              value="ORD-2026-X99" 
+              readonly
+            />
+          </div>
+          <div>
+            <label for="customer_phone" class="field-label">Số điện thoại:</label>
+            <input 
+              type="text" 
+              id="customer_phone" 
+              name="customer_phone" 
+              data-testid="parent-customer-phone" 
+              class="input-field" 
+              placeholder="0988 123 456" 
+              value="0988123456"
+              oninput="logEvent('PARENT', 'fill', '#customer_phone', this.value)"
+            />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="customer_name" class="field-label">Họ tên người nhận hàng:</label>
+          <input 
+            type="text" 
+            id="customer_name" 
+            name="customer_name" 
+            data-testid="parent-customer-name" 
+            class="input-field" 
+            placeholder="Nguyen Van A" 
+            value="Nguyễn Văn An"
+            oninput="logEvent('PARENT', 'fill', '#customer_name', this.value)"
+          />
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">Phương thức giao hàng:</label>
+          <div class="shipping-pill-group">
+            <div class="shipping-pill active" data-shipping="express" onclick="selectShipping(this, 'Hỏa tốc 1h')">
+              <span style="font-size: 13px; font-weight: 600;">Hỏa tốc (1 Giờ)</span>
+              <div class="radio-circle"></div>
+            </div>
+            <div class="shipping-pill" data-shipping="standard" onclick="selectShipping(this, 'Tiêu chuẩn 24h')">
+              <span style="font-size: 13px; font-weight: 600;">Tiêu chuẩn (24h)</span>
+              <div class="radio-circle"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="delivery_note" class="field-label">Ghi chú giao hàng:</label>
+          <textarea 
+            id="delivery_note" 
+            name="delivery_note" 
+            data-testid="parent-delivery-note" 
+            class="textarea-field" 
+            rows="2" 
+            placeholder="Ghi chú thêm..."
+            oninput="logEvent('PARENT', 'fill', '#delivery_note', this.value)"
+          >Giao giờ hành chính, gọi trước khi đến.</textarea>
+        </div>
+
+        <div style="margin-top: 18px;">
+          <button 
+            type="button" 
+            id="btn-save-customer" 
+            name="save_customer_info" 
+            data-testid="btn-parent-save-order" 
+            class="btn-action-primary" 
+            onclick="handleParentSubmit()"
+          >
+            <span>💾</span> Lưu thông tin đơn hàng (Parent Action)
+          </button>
+        </div>
+      </div>
+
+      <!-- CARD 2: REALTIME EVENT MONITOR CONSOLE -->
+      <div class="panel-card">
+        <div class="panel-header">
+          <div class="panel-title">
+            <span>📋</span> Nhật ký thao tác (Event & PostMessage Log)
+          </div>
+          <span class="panel-subtitle" id="event-count-badge">0 sự kiện</span>
+        </div>
+
+        <div class="console-box">
+          <div class="console-toolbar">
+            <span class="console-counter">Lắng nghe sự kiện từ Parent & Iframes...</span>
+            <div style="display: flex; gap: 6px;">
+              <button type="button" class="btn-secondary" onclick="sendPingToIframes()" style="font-size: 11px; padding: 4px 8px;">
+                Ping Iframes
+              </button>
+              <button type="button" class="btn-secondary" onclick="clearConsole()" style="font-size: 11px; padding: 4px 8px;">
+                Xóa log
+              </button>
+            </div>
+          </div>
+          <div class="console-stream" id="console-stream">
+            <div class="log-item">
+              <span class="log-time">[Hệ thống]</span>
+              <span class="log-src-parent">[READY]</span>
+              <span>Testbed đã sẵn sàng. Hãy thao tác trên trang hoặc trong Iframe để kiểm tra plugin!</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CARD 3: HIERARCHY TREE & RPA LOCATOR GUIDE -->
+      <div class="panel-card">
+        <div class="panel-header">
+          <div class="panel-title">
+            <span>🔍</span> Cấu trúc cây DOM & iframe_chain
+          </div>
+        </div>
+
+        <div class="tree-box">
+          <div><span class="tree-level-parent">Top Window</span> (URL: iframe_test_page.html)</div>
+          <div>├── input#customer_name [data-testid="parent-customer-name"]</div>
+          <div>├── button#btn-save-customer [data-testid="btn-parent-save-order"]</div>
+          <div>│</div>
+          <div>└── <span class="tree-level-1">iframe#payment-iframe</span> [name="payment_gateway_frame"]</div>
+          <div>    ├── input#cardholder_name [data-testid="input-cardholder-name"]</div>
+          <div>    ├── input#card_number [data-testid="input-card-number"]</div>
+          <div>    ├── select#bank_issuer_select [data-testid="select-bank-issuer"]</div>
+          <div>    ├── button#btn-submit-payment [data-testid="btn-pay-now"]</div>
+          <div>    │</div>
+          <div>    └── <span class="tree-level-2">iframe#otp-nested-iframe</span> [name="otp_verification_frame"]</div>
+          <div>        ├── input#otp_code [data-testid="input-nested-otp"]</div>
+          <div>        └── button#btn-verify-otp [data-testid="btn-nested-verify-otp"]</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- RIGHT COLUMN: PRIMARY IFRAME HOST -->
+    <div class="right-col">
+      <div class="iframe-wrapper-card">
+        <div class="iframe-toolbar">
+          <div class="iframe-status">
+            <div class="status-dot"></div>
+            <span>Cổng nhúng Iframe: <strong style="color: #60a5fa;">#payment-iframe</strong></span>
+          </div>
+
+          <div class="iframe-controls">
+            <button type="button" class="btn-secondary" onclick="reloadIframe()" title="Tải lại khung Iframe">
+              🔄 Reload Frame
+            </button>
+            <button type="button" class="btn-secondary" onclick="toggleIframeSize()" id="btn-toggle-size">
+              ↕️ Mở rộng chiều cao
+            </button>
+            <button type="button" class="btn-secondary" onclick="fillMockOtpViaParent()" title="Thử fill OTP gián tiếp qua postMessage">
+              ⚡ Gửi mã OTP tự động
+            </button>
+          </div>
+        </div>
+
+        <!-- PRIMARY EMBEDDED IFRAME (LEVEL 1) -->
+        <iframe 
+          id="payment-iframe" 
+          name="payment_gateway_frame" 
+          title="Cổng thanh toán điện tử an toàn"
+          data-testid="payment-gateway-iframe" 
+          src="iframe_child.html"
+          loading="eager"
+        ></iframe>
+
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="parent-toast">✅ Thông báo từ Parent Window!</div>
+
+  <script>
+    let totalEvents = 0;
+
+    function showParentToast(text) {
+      const toast = document.getElementById('parent-toast');
+      toast.innerText = text;
+      toast.style.display = 'block';
+      setTimeout(() => { toast.style.display = 'none'; }, 3000);
+    }
+
+    function logEvent(source, action, selector, value = '') {
+      totalEvents++;
+      document.getElementById('event-count-badge').innerText = `${totalEvents} sự kiện`;
+
+      const stream = document.getElementById('console-stream');
+      const time = new Date().toLocaleTimeString();
+
+      let srcClass = 'log-src-parent';
+      if (source.includes('IFRAME-1')) srcClass = 'log-src-frame1';
+      if (source.includes('IFRAME-2') || source.includes('NESTED')) srcClass = 'log-src-frame2';
+
+      const row = document.createElement('div');
+      row.className = 'log-item';
+      row.innerHTML = `
+        <span class="log-time">[${time}]</span>
+        <span class="${srcClass}">[${source}]</span>
+        <span><strong>${action}</strong> ${selector} ${value ? `➔ <span style="color:#fcd34d;">"${value}"</span>` : ''}</span>
+      `;
+      stream.appendChild(row);
+      stream.scrollTop = stream.scrollHeight;
+    }
+
+    function clearConsole() {
+      const stream = document.getElementById('console-stream');
+      stream.innerHTML = '';
+      totalEvents = 0;
+      document.getElementById('event-count-badge').innerText = `0 sự kiện`;
+    }
+
+    function selectShipping(element, name) {
+      document.querySelectorAll('.shipping-pill').forEach(el => el.classList.remove('active'));
+      element.classList.add('active');
+      logEvent('PARENT', 'click', `pill[data-shipping="${element.dataset.shipping}"]`, name);
+      showParentToast(`Đã chọn phương thức vận chuyển: ${name}`);
+    }
+
+    function handleParentSubmit() {
+      const customer = document.getElementById('customer_name').value;
+      const phone = document.getElementById('customer_phone').value;
+      logEvent('PARENT', 'submit', '#btn-save-customer', `${customer} - ${phone}`);
+      showParentToast(`Đã lưu thông tin khách hàng: ${customer}`);
+    }
+
+    function reloadIframe() {
+      const iframe = document.getElementById('payment-iframe');
+      iframe.src = iframe.src;
+      logEvent('PARENT', 'action', 'reloadIframe()', 'payment-iframe reloaded');
+      showParentToast('Đang tải lại Iframe...');
+    }
+
+    let isExpanded = false;
+    function toggleIframeSize() {
+      const iframe = document.getElementById('payment-iframe');
+      const btn = document.getElementById('btn-toggle-size');
+      isExpanded = !isExpanded;
+      if (isExpanded) {
+        iframe.style.height = '1100px';
+        btn.innerText = '↕️ Thu gọn chiều cao';
+      } else {
+        iframe.style.height = '840px';
+        btn.innerText = '↕️ Mở rộng chiều cao';
+      }
+      logEvent('PARENT', 'resize', 'payment-iframe', isExpanded ? '1100px' : '840px');
+    }
+
+    function sendPingToIframes() {
+      const iframe = document.getElementById('payment-iframe');
+      if (iframe && iframe.contentWindow) {
+        iframe.contentWindow.postMessage({ action: 'PING', from: 'parent' }, '*');
+        logEvent('PARENT', 'postMessage', 'payment-iframe.contentWindow', 'Ping sent');
+        showParentToast('Đã gửi Ping vào Iframe Level 1');
+      }
+    }
+
+    function fillMockOtpViaParent() {
+      const iframe = document.getElementById('payment-iframe');
+      if (iframe && iframe.contentWindow) {
+        // Forward message through Level 1 to Level 2
+        iframe.contentWindow.postMessage({ 
+          action: 'FORWARD_TO_NESTED', 
+          nestedAction: 'FILL_MOCK_OTP', 
+          value: '999888' 
+        }, '*');
+        logEvent('PARENT', 'postMessage', 'otp-nested-iframe', 'Mã OTP 999888');
+        showParentToast('Đã phát lệnh điền OTP vào Iframe Cấp 2!');
+      }
+    }
+
+    // Lắng nghe postMessage từ tất cả các tầng Iframe (Level 1 và Level 2)
+    window.addEventListener('message', (event) => {
+      const data = event.data;
+      if (!data) return;
+
+      if (data.source === 'payment_iframe') {
+        logEvent('IFRAME-1', data.eventType, `#${data.frameId}`, JSON.stringify(data.details || ''));
+      } else if (data.source === 'nested_otp_iframe') {
+        logEvent('IFRAME-2-NESTED', data.eventType, `#${data.frameId}`, JSON.stringify(data.payload || ''));
+        if (data.eventType === 'otp_verified') {
+          showParentToast('🎉 Nhận được thông báo: OTP đã được xác thực thành công trong Iframe Cấp 2!');
+        }
+      }
+    });
+
+    // Tự động log các click trên trang parent để đối soát
+    document.addEventListener('click', (e) => {
+      if (e.target && !e.target.closest('#console-stream') && !e.target.closest('.iframe-controls')) {
+        const id = e.target.id ? `#${e.target.id}` : `<${e.target.tagName.toLowerCase()}>`;
+        logEvent('PARENT', 'click', id, e.target.innerText ? e.target.innerText.trim().slice(0, 25) : '');
+      }
+    }, true);
+  </script>
+</body>
+</html>

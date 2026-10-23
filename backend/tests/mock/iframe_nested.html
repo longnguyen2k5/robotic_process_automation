@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Iframe Level 2 - OTP 3D Secure Verification</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-page: #0f172a;
+      --bg-card: #1e293b;
+      --bg-input: #0f172a;
+      --border-color: #334155;
+      --accent: #ec4899;
+      --accent-hover: #db2777;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --success: #10b981;
+      --warning: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #1e1b4b 0%, #0f172a 100%);
+      color: var(--text-main);
+      padding: 16px;
+      min-height: 100vh;
+      border: 2px dashed #ec4899;
+      border-radius: 12px;
+    }
+
+    .frame-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(236, 72, 153, 0.25);
+    }
+
+    .frame-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #f472b6;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge-level {
+      background: rgba(236, 72, 153, 0.2);
+      color: #f472b6;
+      border: 1px solid rgba(236, 72, 153, 0.5);
+      padding: 2px 8px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .otp-card {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .otp-prompt {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+
+    .otp-prompt strong {
+      color: #e2e8f0;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+
+    .otp-input-wrapper {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .otp-input {
+      flex: 1;
+      background: var(--bg-input);
+      border: 1.5px solid var(--border-color);
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 16px;
+      font-family: 'JetBrains Mono', monospace;
+      letter-spacing: 4px;
+      text-align: center;
+      outline: none;
+      transition: all 0.2s;
+    }
+
+    .otp-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.25);
+    }
+
+    .actions-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-top: 10px;
+    }
+
+    .btn-verify {
+      flex: 1;
+      background: linear-gradient(135deg, #ec4899 0%, #d946ef 100%);
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-verify:hover {
+      opacity: 0.95;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(236, 72, 153, 0.4);
+    }
+
+    .btn-resend {
+      background: transparent;
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+
+    .btn-resend:hover:not(:disabled) {
+      color: #fff;
+      border-color: #64748b;
+    }
+
+    .btn-resend:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .status-alert {
+      margin-top: 10px;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 11px;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      line-height: 1.4;
+    }
+
+    .status-success {
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #34d399;
+    }
+
+    .status-error {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #f87171;
+    }
+
+    .frame-meta {
+      margin-top: 10px;
+      font-size: 10px;
+      color: #64748b;
+      font-family: 'JetBrains Mono', monospace;
+      display: flex;
+      justify-content: space-between;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="frame-header">
+    <div class="frame-title">
+      <span>🔐</span> 3D Secure / OTP Authenticator
+    </div>
+    <span class="badge-level">IFRAME LEVEL 2 (Cháu / Grandchild)</span>
+  </div>
+
+  <div class="otp-card">
+    <p class="otp-prompt">
+      Ngân hàng phát hành đã gửi mã OTP 6 số đến số điện thoại <strong>****-***-888</strong>. Vui lòng nhập để phê duyệt thanh toán.
+    </p>
+
+    <!-- Form OTP -->
+    <div class="form-group">
+      <label for="otp_code" class="form-label">Mã xác thực OTP:</label>
+      <div class="otp-input-wrapper">
+        <input 
+          type="text" 
+          id="otp_code" 
+          name="otp_code" 
+          data-testid="input-nested-otp" 
+          class="otp-input" 
+          placeholder="••••••" 
+          maxlength="6"
+          autocomplete="one-time-code"
+          value=""
+        />
+      </div>
+    </div>
+
+    <div class="actions-row">
+      <button 
+        type="button" 
+        id="btn-verify-otp" 
+        name="verify_otp_action" 
+        data-testid="btn-nested-verify-otp" 
+        class="btn-verify" 
+        onclick="verifyOTP()"
+      >
+        <span>✓</span> Xác nhận OTP
+      </button>
+
+      <button 
+        type="button" 
+        id="btn-resend-otp" 
+        name="resend_otp_action" 
+        data-testid="btn-nested-resend-otp" 
+        class="btn-resend" 
+        onclick="resendOTP()"
+      >
+        Gửi lại mã (<span id="resend-timer">60</span>s)
+      </button>
+    </div>
+
+    <!-- Alert Feedback -->
+    <div id="otp-alert" class="status-alert"></div>
+  </div>
+
+  <div class="frame-meta">
+    <span>Selector: iframe[name='otp_verification_frame']</span>
+    <span>Origin: Iframe-Chain Level 2</span>
+  </div>
+
+  <script>
+    let countdown = 60;
+    const timerSpan = document.getElementById('resend-timer');
+    const resendBtn = document.getElementById('btn-resend-otp');
+    const alertBox = document.getElementById('otp-alert');
+    const otpInput = document.getElementById('otp_code');
+
+    // Countdown timer for resend
+    const interval = setInterval(() => {
+      if (countdown > 0) {
+        countdown--;
+        timerSpan.innerText = countdown;
+      } else {
+        clearInterval(interval);
+        resendBtn.disabled = false;
+        resendBtn.innerHTML = "Gửi lại mã";
+      }
+    }, 1000);
+
+    // Phát sự kiện postMessage lên Parent & Top Window để console Parent cập nhật
+    function notifyAncestors(eventType, payload) {
+      const msg = {
+        source: 'nested_otp_iframe',
+        level: 2,
+        frameId: 'otp-nested-iframe',
+        frameName: 'otp_verification_frame',
+        eventType: eventType,
+        timestamp: new Date().toLocaleTimeString(),
+        payload: payload
+      };
+      
+      // Gửi cho frame cha (Level 1)
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage(msg, '*');
+      }
+      // Gửi cho frame ngoài cùng (Top)
+      if (window.top && window.top !== window && window.top !== window.parent) {
+        window.top.postMessage(msg, '*');
+      }
+    }
+
+    // Ghi nhận input change
+    otpInput.addEventListener('input', (e) => {
+      notifyAncestors('fill', {
+        elementId: 'otp_code',
+        testId: 'input-nested-otp',
+        value: e.target.value
+      });
+    });
+
+    otpInput.addEventListener('change', (e) => {
+      notifyAncestors('change', {
+        elementId: 'otp_code',
+        testId: 'input-nested-otp',
+        value: e.target.value
+      });
+    });
+
+    function verifyOTP() {
+      const code = otpInput.value.trim();
+      notifyAncestors('click', {
+        elementId: 'btn-verify-otp',
+        testId: 'btn-nested-verify-otp',
+        buttonName: 'Xác nhận OTP',
+        enteredOtp: code
+      });
+
+      if (!code) {
+        alertBox.className = 'status-alert status-error';
+        alertBox.style.display = 'flex';
+        alertBox.innerHTML = '⚠️ Vui lòng nhập mã OTP trước khi xác nhận!';
+        return;
+      }
+
+      if (code.length < 4) {
+        alertBox.className = 'status-alert status-error';
+        alertBox.style.display = 'flex';
+        alertBox.innerHTML = '⚠️ Mã OTP phải gồm ít nhất 4 - 6 chữ số!';
+        return;
+      }
+
+      alertBox.className = 'status-alert status-success';
+      alertBox.style.display = 'flex';
+      alertBox.innerHTML = `🎉 Xác thực OTP <strong>${code}</strong> thành công! Giao dịch được phê duyệt.`;
+
+      notifyAncestors('otp_verified', {
+        status: 'SUCCESS',
+        otpCode: code
+      });
+    }
+
+    function resendOTP() {
+      notifyAncestors('click', {
+        elementId: 'btn-resend-otp',
+        testId: 'btn-nested-resend-otp',
+        action: 'RESEND_OTP'
+      });
+      countdown = 60;
+      resendBtn.disabled = true;
+      resendBtn.innerHTML = `Gửi lại mã (<span id="resend-timer">${countdown}</span>s)`;
+      alertBox.className = 'status-alert status-success';
+      alertBox.style.display = 'flex';
+      alertBox.innerHTML = '📩 Mã OTP mới đã được gửi lại!';
+      setTimeout(() => { alertBox.style.display = 'none'; }, 3000);
+    }
+
+    // Nhận message từ parent nếu có
+    window.addEventListener('message', (e) => {
+      if (e.data && e.data.action === 'FILL_MOCK_OTP') {
+        otpInput.value = e.data.value || '888999';
+        otpInput.dispatchEvent(new Event('input', { bubbles: true }));
+        otpInput.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    });
+  </script>
+</body>
+</html>
