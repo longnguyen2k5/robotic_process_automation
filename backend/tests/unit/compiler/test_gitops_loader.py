@@ -189,6 +189,12 @@ def mock_gitops_repo(tmp_path):
             ],
             "end": [],
         },
+        "assertions": [
+            {
+                "that": ["outputs.submit_order.id != None"],
+                "fail_msg": "Order submission failed",
+            }
+        ],
     }
     with open(blueprints_dir / "BP_PIZZA_CHECKOUT.yaml", "w", encoding="utf-8") as f:
         yaml.dump(blueprint_content, f)
@@ -252,6 +258,10 @@ class TestGitOpsLoader:
             == "actions/ACT_CANCEL"
         )
         assert parsed_bp.process_nodes[0].on_error.business_error == "ROLLBACK"
+
+        assert len(parsed_bp.assertions) == 1
+        assert parsed_bp.assertions[0].that == ["outputs.submit_order.id != None"]
+        assert parsed_bp.assertions[0].fail_msg == "Order submission failed"
 
     def test_determine_clipboard_requirement(self, mock_gitops_repo):
         loader = GitOpsLoader(str(mock_gitops_repo))

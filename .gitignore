@@ -130,7 +130,7 @@ openh264*.dll
 
 # JetBrains / PyCharm
 .idea/
-
+docs/
 # Windows
 Thumbs.db
 Thumbs.db:encryptable

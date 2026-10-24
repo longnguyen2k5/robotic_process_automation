@@ -8,6 +8,7 @@ from backend.app.domains.compiler.application.dtos.parsed_action import (
 )
 from backend.app.domains.compiler.application.dtos.parsed_blueprint import (
     ActionExecutionNode,
+    BlueprintAssertionDTO,
     ParsedBlueprintDTO,
     SystemClassification,
     TerminalActionDTO,
@@ -202,6 +203,10 @@ class GitOpsLoader:
             init_nodes=init_nodes,
             process_nodes=process_nodes,
             end_nodes=end_nodes,
+            assertions=[
+                BlueprintAssertionDTO(that=a.that, fail_msg=a.fail_msg)
+                for a in raw_blueprint.assertions
+            ],
         )
 
     def _determine_clipboard_requirement(
